@@ -46,7 +46,8 @@ async function createUploadUrl(event, user) {
     });
   }
 
-  const key = `receipts/${user.id}/${randomUUID()}.${ext}`;
+  const file = `${randomUUID()}.${ext}`;
+  const key = `receipts/${user.id}/${file}`;
   const url = await getSignedUrl(
     s3,
     new PutObjectCommand({
@@ -58,22 +59,26 @@ async function createUploadUrl(event, user) {
   );
 
   // the frontend must send the same Content-Type header on the PUT
-  return json(200, { url, key, contentType: body.contentType, expiresIn: EXPIRES_IN });
+  return json(200, { url, file, contentType: body.contentType, expiresIn: EXPIRES_IN });
 }
 
+// file name as returned by the upload endpoint: <uuid>.<ext>
+const FILE_PATTERN = /^[0-9a-f-]{36}\.(jpg|png|webp|heic|pdf)$/;
+
 async function createDownloadUrl(event, user) {
-  const key = event.queryStringParameters?.key;
-  // users may only read their own folder
-  if (!key || !key.startsWith(`receipts/${user.id}/`) || key.includes("..")) {
-    return json(403, { message: "Forbidden" });
+  const file = event.queryStringParameters?.file;
+  if (!file || !FILE_PATTERN.test(file)) {
+    return json(400, { message: "Invalid file" });
   }
 
+  // the key is always built from the token's user id, never from the request
+  const key = `receipts/${user.id}/${file}`;
   const url = await getSignedUrl(
     s3,
     new GetObjectCommand({ Bucket: process.env.BUCKET_NAME, Key: key }),
     { expiresIn: EXPIRES_IN },
   );
-  return json(200, { url, key, expiresIn: EXPIRES_IN });
+  return json(200, { url, file, expiresIn: EXPIRES_IN });
 }
 
 exports.handler = async (event) => {
