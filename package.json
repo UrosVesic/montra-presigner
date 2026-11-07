@@ -1,0 +1,18 @@
+{
+  "name": "montra-uploader",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lambda that creates S3 presigned URLs for receipt upload/download",
+  "scripts": {
+    "build": "esbuild src/index.js --bundle --platform=node --target=node24 --format=cjs --outfile=dist/index.js",
+    "package": "npm run build && cd dist && zip -j ../function.zip index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.0.0",
+    "@aws-sdk/s3-request-presigner": "^3.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

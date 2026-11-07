@@ -1,0 +1,7 @@
+node_modules/
+dist/
+function.zip
+.env
+.DS_Store
+.idea/
+.osgrep
