@@ -1,0 +1,7 @@
+{
+  "routeKey": "POST /presign/upload",
+  "body": "{\"contentType\":\"image/jpeg\"}",
+  "requestContext": {
+    "authorizer": { "jwt": { "claims": { "sub": "test-user", "username": "test" } } }
+  }
+}
